@@ -34,6 +34,7 @@ if (subcommand === 'signup') {
   const { resolveAuthContext } = await import('./lib/auth/strategy-factory.js');
   const { createClaudeServer } = await import('./lib/core/server-factory.js');
   const { getConfigAsync } = await import('./lib/core/config-manager.js');
+  const { startUpdateNotice } = await import('./lib/core/update-check.js');
 
   // Hydrate AINOTE_API_KEY from the token store BEFORE auth context resolution
   // so existing sync `authenticateWithMcpKey()` paths see the stored credential.
@@ -54,7 +55,14 @@ if (subcommand === 'signup') {
     console.error('[ainote-mcp] Run `npx @ainote/mcp login` (browser flow) or `npx @ainote/mcp signup`.');
   }
 
-  const { server } = createClaudeServer({ defaultAuthContext });
+  // Non-blocking: the first tool result after the check tells the user when this install is behind.
+  const updateNotice = startUpdateNotice();
+  const { server } = createClaudeServer({ defaultAuthContext, updateNotice });
+
+  // Stop a pending update lookup when the client goes away, so shutdown is not held up.
+  const previousOnClose = transport.onclose;
+  transport.onclose = () => { updateNotice.cancel(); previousOnClose?.(); };
+  process.stdin.once('end', () => updateNotice.cancel());
 
   await server.connect(transport);
   console.error('AI Note MCP stdio server started (Claude Desktop compatible)');

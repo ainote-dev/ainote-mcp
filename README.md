@@ -193,6 +193,7 @@ The fallback file is only used when no system keychain is available (e.g. headle
 
 ### Environment overrides
 
+- `AINOTE_NO_UPDATE_CHECK=1` — turn off the daily update check (when an update is out, the first tool result of a session says so)
 - `AINOTE_API_URL` — backend URL (default `https://api.ainote.dev`; `login`, `call`, and the MCP server all share it, since stored credentials are keyed by host)
 - `AINOTE_API_KEY` — pre-provisioned MCP key. When set, the login flow is bypassed entirely and this key is used as-is.
 
