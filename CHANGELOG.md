@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.8] - 2026-12-13
+
+### Added
+- **You are told when an update is out.** When the old backend host went away (1.3.7), older installs only saw 503 errors and nobody told them to update. The stdio server now looks up the latest published version in the background (at most once a day, cached in `~/.config/ainote/update-check.json`, 3-second limit, never blocks or fails a call). If this install is behind, the first tool result of the session ends with a one-line notice (after the tool's own content, so `content[0]` is unchanged) and the same line is written to stderr. A failed lookup is also remembered for the day, and a pending lookup is cancelled when the client disconnects. Turn it off with `AINOTE_NO_UPDATE_CHECK=1`; it is also off under `NODE_ENV=test` and `CI`.
+- Requests to `/api/mcp` (server, `call`, `signup`, onboarding tools) carry `X-Ainote-Client: ainote-mcp/<version>`, so the backend can tell outdated clients to update.
+
+### Fixed
+- `serverInfo.version` reports the package version instead of a fixed `1.1.0`.
+
 ## [1.3.7] - 2026-11-03
 
 ### Fixed
